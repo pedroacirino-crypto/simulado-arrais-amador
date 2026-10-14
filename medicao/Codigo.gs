@@ -5,14 +5,16 @@
  *   doPost()           recebe os eventos que a página manda e grava na aba "eventos"
  *   relatorioSemanal() resume os últimos 7 dias e manda por e-mail
  *
- * Instalação: ver COMO-INSTALAR.md. Rodar instalar() uma vez cria o cabeçalho
- * da planilha e agenda o e-mail de segunda-feira.
+ * É um projeto avulso do Apps Script (não vinculado à planilha), que abre a
+ * planilha pelo ID em PLANILHA. Rodar instalar() uma vez cria o cabeçalho e
+ * agenda o e-mail de segunda-feira. Ver COMO-INSTALAR.md.
  *
  * Não guarda nada que identifique o aluno. O "vid" é um número aleatório que o
  * navegador dele sorteia na primeira visita, serve só para não contar a mesma
  * pessoa duas vezes na mesma semana.
  */
 
+var PLANILHA = '1wMnl1Guq_Kqp5WBsWs8LYGEFTlhJmCEEezJ2Vq0d7kI';  // Simulado Arrais, uso
 var ABA = 'eventos';
 var PARA = 'pedroacirino@gmail.com';
 var APROVACAO = 50;   // percentual mínimo da prova real
@@ -47,7 +49,7 @@ function txt_(v, max) { return String(v === undefined || v === null ? '' : v).sl
 function num_(v) { var n = Number(v); return isFinite(n) ? n : 0; }
 
 function aba_() {
-  var p = SpreadsheetApp.getActiveSpreadsheet();
+  var p = SpreadsheetApp.openById(PLANILHA);
   var a = p.getSheetByName(ABA);
   if (!a) {
     a = p.insertSheet(ABA);

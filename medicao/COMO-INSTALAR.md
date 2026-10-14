@@ -1,4 +1,7 @@
-# Medição de uso: como instalar
+# Medição de uso
+
+**Já está instalado e funcionando desde 14/10/2026.** O que segue é o
+registro de como foi montado, para refazer ou mexer depois.
 
 Dez minutos, uma vez só. Não precisa de conta nova nem de cartão.
 Tudo roda dentro da sua conta Google: uma planilha guarda os eventos e o

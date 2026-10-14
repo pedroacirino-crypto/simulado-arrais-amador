@@ -329,6 +329,32 @@ const N_SIMS = 100;
 
 // ================== ESTADO ==================
 const LS_KEY = "arrais_sim_v3";
+
+// ===== medicao anonima de uso (ver medicao/Codigo.gs e medicao/COMO-INSTALAR.md) =====
+// Nao guarda nada que identifique o aluno. O "vid" e um numero sorteado pelo
+// proprio navegador, so para nao contar a mesma pessoa duas vezes na semana.
+// Enquanto MEDIR_URL estiver vazio, nada e enviado e o app funciona igual.
+const MEDIR_URL = "";
+function medirId() {
+  try {
+    let v = localStorage.getItem("arrais_vid");
+    if (!v) { v = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem("arrais_vid", v); }
+    return v;
+  } catch (e) { return "sem-id"; }
+}
+function medir(ev, dados) {
+  try {
+    if (!MEDIR_URL) return;
+    fetch(MEDIR_URL, {
+      method: "POST", mode: "no-cors", keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(Object.assign({ ev: ev, vid: medirId() }, dados || {}))
+    }).catch(() => {});
+  } catch (e) { /* medir nunca pode quebrar o simulado */ }
+}
+try {
+  if (!sessionStorage.getItem("arrais_abriu")) { sessionStorage.setItem("arrais_abriu", "1"); medir("abrir"); }
+} catch (e) { medir("abrir"); }
 let store = load();
 function load() {
   let s;
@@ -815,6 +841,11 @@ function finish(timedOut) {
     else store.results[cur.simN] = { score, total, pct, date: Date.now(), timeUsed: cur.finished.timeUsed };
   }
   save();
+  medir("fim", {
+    qual: cur.isErrReview ? "revisao" : cur.isTreino ? "treino" : (cur.simN === "top" ? "top100" : "sim" + cur.simN),
+    acertos: cur.finished.score, total: cur.finished.total, pct: cur.finished.pct,
+    ms: cur.finished.timeUsed, temas: cur.finished.perTema
+  });
   renderResult();
 }
 
@@ -926,5 +957,8 @@ window.addEventListener("beforeunload", e => {
 if (store.v !== 7) { store.v = 7; save(); }
 renderHome();
 </script>
+<div style="max-width:880px;margin:24px auto 32px;padding:0 16px;color:var(--muted);font-size:12px;text-align:center">
+Este simulado registra apenas números de uso, de forma anônima, para a escola acompanhar o aproveitamento da turma. Nenhum dado pessoal é coletado.
+</div>
 </body>
 </html>

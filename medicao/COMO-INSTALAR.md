@@ -64,3 +64,15 @@ primeira visita, que serve só para não contar a mesma pessoa duas vezes na
 semana. Vão para a planilha: quando, qual simulado, quantos acertos, de quantas,
 quanto tempo levou e o aproveitamento por matéria. Não há nome, e-mail, IP nem
 localização.
+
+
+## Armadilha do editor do Apps Script
+
+O seletor de função da barra superior não obedece a clique nem a teclado quando
+dirigido por automação, e roda a função errada em silêncio. Por isso `instalar()`
+é a **primeira** função do arquivo: o editor sempre seleciona a primeira por
+padrão, então basta apertar Executar. Se for reordenar o arquivo, mantenha
+`instalar()` no topo.
+
+Sintoma de ter rodado a função errada: a execução conclui em 1 segundo, sem erro,
+e nada acontece. `doPost` sem requisição cai no `catch` e termina limpo.

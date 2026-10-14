@@ -23,6 +23,30 @@ var MIN_TEMA = 10;    // questões mínimas para uma matéria entrar no ranking
 var COLUNAS = ['quando', 'evento', 'vid', 'qual', 'acertos', 'total', 'pct', 'segundos', 'temas'];
 
 
+// ======================= INSTALAÇÃO =======================
+
+/** Rodar uma vez. Cria a aba, agenda o e-mail e remove agendamento repetido. */
+function instalar() {
+  aba_();
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'relatorioSemanal') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('relatorioSemanal')
+    .timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8)
+    .inTimezone('America/Sao_Paulo')
+    .create();
+  MailApp.sendEmail({
+    to: PARA,
+    subject: 'Simulado Arrais: medição instalada',
+    htmlBody: '<div style="background:#ffffff;color:#1c2b3a;font-family:Arial,sans-serif;padding:16px">'
+      + '<p>Está funcionando. O primeiro relatório chega na segunda-feira às 8h.</p></div>'
+  });
+}
+
+/** Atalho para ver o relatório agora, sem esperar segunda. */
+function testarRelatorio() { relatorioSemanal(); }
+
+
 // ======================= COLETA =======================
 
 function doPost(e) {
@@ -193,26 +217,3 @@ function montarEmail_(s, a, agora) {
   return h;
 }
 
-
-// ======================= INSTALAÇÃO =======================
-
-/** Rodar uma vez. Cria a aba, agenda o e-mail e remove agendamento repetido. */
-function instalar() {
-  aba_();
-  ScriptApp.getProjectTriggers().forEach(function (t) {
-    if (t.getHandlerFunction() === 'relatorioSemanal') ScriptApp.deleteTrigger(t);
-  });
-  ScriptApp.newTrigger('relatorioSemanal')
-    .timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(8)
-    .inTimezone('America/Sao_Paulo')
-    .create();
-  MailApp.sendEmail({
-    to: PARA,
-    subject: 'Simulado Arrais: medição instalada',
-    htmlBody: '<div style="background:#ffffff;color:#1c2b3a;font-family:Arial,sans-serif;padding:16px">'
-      + '<p>Está funcionando. O primeiro relatório chega na segunda-feira às 8h.</p></div>'
-  });
-}
-
-/** Atalho para ver o relatório agora, sem esperar segunda. */
-function testarRelatorio() { relatorioSemanal(); }
